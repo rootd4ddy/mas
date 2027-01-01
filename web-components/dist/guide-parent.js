@@ -23,26 +23,26 @@
       if (ev.source !== frame.contentWindow) return;
       var d = ev.data;
       log('window-message', summarize(d));
-      if (d && d.type === 'editorCommand' && d.command === 'requestMessagingChannel') {
+      if (d && d.type === 'editor:command' && d.command === 'requestMessagingChannel') {
         if (P.port) return;
         var ch = new MessageChannel();
         P.port = ch.port1;
         ch.port1.onmessage = function (m) {
           log('port-message', summarize(m.data));
-          if (m.data && m.data.type === 'editorCommand') {
+          if (m.data && m.data.type === 'editor:command') {
             P.lastEditorCommand = m.data.command;
           }
         };
         ch.port1.start();
         frame.contentWindow.postMessage({
-          type: 'hostCommand',
+          type: 'host:command',
           command: 'messagingChannelAttached',
           payload: { version: 1 }
         }, '*', [ch.port2]);
         log('attach-sent', {});
         setTimeout(function () {
           try {
-            P.port.postMessage({ type: 'hostCommand', command: 'colorThemeUpdated', payload: { value: 'dark' } });
+            P.port.postMessage({ type: 'host:command', command: 'colorThemeUpdated', payload: { value: 'dark' } });
             log('sent-colorThemeUpdated', {});
           } catch (e) { log('send-error', String(e)); }
         }, 5000);
